@@ -115,7 +115,7 @@ const{error}=await db.auth.resetPasswordForEmail(f.email.value,{redirectTo:locat
 f.onsubmit=async e=>{e.preventDefault();$('#go').disabled=true;const{email,password,...data}=Object.fromEntries(new FormData(f));
 const r=mode==='up'?await db.auth.signUp({email,password,options:{data,emailRedirectTo:location.origin+location.pathname}}):mode==='new'?await db.auth.updateUser({password}):await db.auth.signInWithPassword({email,password});
 $('#go').disabled=false;if(r.error)return say(r.error.message,true);
-if(mode==='up'&&!r.data.session)return say('Check your email to confirm your account, then sign in.');location.href='dashboard.html'};
+if(mode==='up'&&!r.data.session)return say('Check your email to confirm your account, then sign in.');location.href=(await db.rpc('is_admin')).data===true?'admin.html':'dashboard.html'};
 </script><script>(()=>{const b=document.body;document.addEventListener('click',e=>{if(e.target.closest('.burger,.menu'))b.classList.toggle('nav-open');else if(!e.target.closest('nav')||e.target.closest('a'))b.classList.remove('nav-open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')b.classList.remove('nav-open')});
 if('IntersectionObserver'in window){const o=new IntersectionObserver(x=>x.forEach(i=>{if(i.isIntersecting){i.target.classList.replace('wait','seen');o.unobserve(i.target)}}));document.querySelectorAll('.site section,.band').forEach(s=>{s.classList.add('wait');o.observe(s)})}})()</script></body></html>
