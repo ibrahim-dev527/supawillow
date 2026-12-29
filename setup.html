@@ -63,13 +63,18 @@ main>*,.grid>*{animation:rise .6s both}.grid>*:nth-child(2){animation-delay:.1s}
 .hero{padding-bottom:9rem}.hero h1{font-size:clamp(2.8rem,6vw,4.8rem);max-width:16ch}.art{width:90px;bottom:-10px}.art.l{left:0}.art.r{right:0}.hero .wrap{position:relative;z-index:1}@media(max-width:1250px){.art{opacity:.35}}
 </style></head><body class="app"><main style="margin:auto"><a class="brand" href="index.html"><img src="images/mark.png" alt=""><img src="images/wordmark.png" alt="Supawillow"></a><h1>Supawillow setup</h1><p class="note">Follow these in order. This page is for you only: do not upload it to GitHub.</p>
 <h2>1. Database</h2><div class="card"><ol><li>Create a <b>new</b> project at supabase.com.</li><li>Open SQL Editor, New query. Paste all of <b>supawillow.sql</b> and press Run.</li></ol></div>
-<h2>2. Add your details to every page</h2><div class="card"><p>Works in Chrome or Edge on a computer. Unzip first, fill these in, then choose the <b>supawillow</b> folder. Do this once, on a fresh copy.</p>
+<h2>2. Add your details to every page</h2><p class="note">Your Supabase details and website address are already in the pages. Use this box only to add a Turnstile site key later (enter the URL and publishable key too).</p><div class="card"><p>Works in Chrome or Edge on a computer. Unzip first, fill these in, then choose the <b>supawillow</b> folder. Do this once, on a fresh copy.</p>
 <label>Supabase Project URL<input id="u"></label><label>Anon (public) key<input id="k"></label><label>Website address, e.g. https://name.vercel.app<input id="d"></label><label>Turnstile site key (cloudflare.com, Turnstile)<input id="s"></label><button id="go">Choose folder and apply</button><p id="r" role="status"></p></div>
-<h2>3. Secrets</h2><div class="card"><ol><li>Supabase, Edge Functions, Secrets. Add PAYSTACK_SECRET_KEY (test key), ARKESEL_API_KEY, SITE_URL (no slash at the end), CRON_SECRET, CALLBACK_TOKEN (letters and numbers), TURNSTILE_SECRET and SMS_SANDBOX = true.</li><li>For reminders: PLATFORM_SENDER (your approved Sender ID). Optional email: RESEND_API_KEY and EMAIL_FROM.</li></ol></div>
-<h2>4. Server functions</h2><p>Edge Functions, Deploy a new function, Via editor. Use the exact name, paste the code, deploy, then turn <b>Verify JWT</b> off.</p><div class="card"><h3>Function name: paystack</h3><textarea rows="8" readonly id="cpaystack">import { createClient } from &quot;npm:@supabase/supabase-js@2.45.4&quot;;
+<h2>3. Secrets</h2><div class="card"><ol><li>Supabase, Edge Functions, Secrets. Add PAYSTACK_SECRET_KEY (test key), ARKESEL_API_KEY, SITE_URL (no slash at the end), CRON_SECRET, CALLBACK_TOKEN (letters and numbers), SMS_SANDBOX = true.</li><li>Optional: TURNSTILE_SECRET, and PAYSTACK_WEBHOOK_SECRET if your Paystack dashboard shows a signing secret. For reminders: PLATFORM_SENDER (your approved Sender ID). Optional email: RESEND_API_KEY and EMAIL_FROM.</li></ol></div>
+<h2>4. One server function</h2><p>Edge Functions, Deploy a new function, Via editor. Name it <b>api</b>, replace everything with this code, deploy, then turn <b>Verify JWT</b> off.</p><div class="card"><textarea rows="12" readonly id="capi">// Supawillow: ONE Edge Function named &quot;api&quot;. Turn &quot;Verify JWT&quot; OFF.
+import { createClient } from &quot;npm:@supabase/supabase-js@2.45.4&quot;;
 const env = (k: string) =&gt; Deno.env.get(k)!;
-const db = createClient(env(&quot;SUPABASE_URL&quot;), env(&quot;SUPABASE_SERVICE_ROLE_KEY&quot;));
-const cors = { &quot;Access-Control-Allow-Origin&quot;: env(&quot;SITE_URL&quot;), &quot;Access-Control-Allow-Headers&quot;: &quot;authorization, apikey, content-type, x-client-info&quot; };
+const pick = (name: string, legacy: string) =&gt; { try { return JSON.parse(env(name)).default || env(legacy); } catch { return env(legacy); } };
+const PUB = pick(&quot;SUPABASE_PUBLISHABLE_KEYS&quot;, &quot;SUPABASE_ANON_KEY&quot;);
+const db = createClient(env(&quot;SUPABASE_URL&quot;), pick(&quot;SUPABASE_SECRET_KEYS&quot;, &quot;SUPABASE_SERVICE_ROLE_KEY&quot;));
+const SITE = (Deno.env.get(&quot;SITE_URL&quot;) || &quot;https://supawillow.vercel.app&quot;).replace(/\/+$/, &quot;&quot;);
+const cors = { &quot;Access-Control-Allow-Origin&quot;: SITE, &quot;Access-Control-Allow-Headers&quot;: &quot;authorization, apikey, content-type, x-client-info&quot; };
+const paystackHandler = (() =&gt; {
 const json = (b: unknown, status = 200) =&gt; new Response(JSON.stringify(b), { status, headers: { ...cors, &quot;Content-Type&quot;: &quot;application/json&quot; } });
 const paystack = (path: string, init: RequestInit = {}) =&gt; fetch(&quot;https://api.paystack.co&quot; + path,
   { ...init, headers: { Authorization: `Bearer ${env(&quot;PAYSTACK_SECRET_KEY&quot;)}`, &quot;Content-Type&quot;: &quot;application/json&quot; } }).then((r) =&gt; r.json());
@@ -80,14 +85,25 @@ async function sign(body: string) {
   return [...new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, key, enc.encode(body)))].map((b) =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
 }
 
-Deno.serve(async (req) =&gt; {
+async function genuine(req: Request, raw: string, signature: string) {
+  if (req.headers.get(&quot;x-paystack-signature&quot;)) return signature === await sign(raw);
+  const secret = Deno.env.get(&quot;PAYSTACK_WEBHOOK_SECRET&quot;); if (!secret) return false;
+  const parts = signature.split(&quot;,&quot;).map((x) =&gt; x.split(&quot;=&quot;));
+  const t = parts.find((x) =&gt; x[0] === &quot;t&quot;)?.[1];
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(&quot;raw&quot;, enc.encode(secret), { name: &quot;HMAC&quot;, hash: &quot;SHA-512&quot; }, false, [&quot;sign&quot;]);
+  const mine = [...new Uint8Array(await crypto.subtle.sign(&quot;HMAC&quot;, key, enc.encode(t + &quot;.&quot; + raw)))].map((b) =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+  return parts.some((x) =&gt; x[0] === &quot;v1&quot; &amp;&amp; x[1]?.split(&quot;:&quot;)[1] === mine);
+}
+
+return async (req: Request) =&gt; {
   if (req.method === &quot;OPTIONS&quot;) return new Response(&quot;ok&quot;, { headers: cors });
   if (req.method !== &quot;POST&quot;) return json({ error: &quot;POST only&quot; }, 405);
   const raw = await req.text();
-  const signature = req.headers.get(&quot;x-paystack-signature&quot;);
+  const signature = req.headers.get(&quot;x-paystack-signature&quot;) ?? req.headers.get(&quot;paystack-signature&quot;);
 
   if (signature) { // message from Paystack
-    if (signature !== await sign(raw)) return json({ error: &quot;bad signature&quot; }, 401);
+    if (!(await genuine(req, raw, signature))) return json({ error: &quot;bad signature&quot; }, 401);
     const event = JSON.parse(raw);
     if (event.event !== &quot;charge.success&quot;) return json({ ok: true });
     const v = await paystack(&quot;/transaction/verify/&quot; + encodeURIComponent(event.data.reference));
@@ -98,7 +114,7 @@ Deno.serve(async (req) =&gt; {
 
   // a signed-in customer starting a payment
   const authorization = req.headers.get(&quot;Authorization&quot;) ?? &quot;&quot;;
-  const user = createClient(env(&quot;SUPABASE_URL&quot;), env(&quot;SUPABASE_ANON_KEY&quot;), { global: { headers: { Authorization: authorization } } });
+  const user = createClient(env(&quot;SUPABASE_URL&quot;), PUB, { global: { headers: { Authorization: authorization } } });
   const { data: { user: me } } = await user.auth.getUser(authorization.replace(&quot;Bearer &quot;, &quot;&quot;));
   if (!me) return json({ error: &quot;Please sign in&quot; }, 401);
   let body: any; try { body = JSON.parse(raw); } catch { return json({ error: &quot;Bad request&quot; }, 400); }
@@ -125,12 +141,11 @@ Deno.serve(async (req) =&gt; {
   if (error) return json({ error: error.message }, 400);
   const { data: p } = await db.from(&quot;payments&quot;).select(&quot;amount&quot;).eq(&quot;reference&quot;, ref).single();
   const r = await paystack(&quot;/transaction/initialize&quot;, { method: &quot;POST&quot;,
-    body: JSON.stringify({ email: me.email, amount: p!.amount, currency: &quot;GHS&quot;, reference: ref, callback_url: env(&quot;SITE_URL&quot;) + &quot;/wallet.html&quot; }) });
+    body: JSON.stringify({ email: me.email, amount: p!.amount, currency: &quot;GHS&quot;, reference: ref, callback_url: SITE + &quot;/wallet.html&quot; }) });
   return r.status ? json({ url: r.data.authorization_url, reference: ref }) : json({ error: &quot;Could not start payment&quot; }, 502);
-});
-</textarea><button onclick="navigator.clipboard.writeText(document.getElementById('cpaystack').value);this.textContent='Copied'">Copy code</button><h3>Function name: sms</h3><textarea rows="8" readonly id="csms">import { createClient } from &quot;npm:@supabase/supabase-js@2.45.4&quot;;
-const env = (k: string) =&gt; Deno.env.get(k)!;
-const db = createClient(env(&quot;SUPABASE_URL&quot;), env(&quot;SUPABASE_SERVICE_ROLE_KEY&quot;));
+};
+})();
+const smsHandler = (() =&gt; {
 type Result = { outcome: &quot;submitted&quot; | &quot;rejected&quot; | &quot;retry&quot; | &quot;unknown&quot;; id?: string; pause?: string };
 
 // The only Arkesel-specific code. Another provider = another function with this shape.
@@ -140,7 +155,7 @@ async function send(m: any): Promise&lt;Result&gt; {
       method: &quot;POST&quot;, signal: AbortSignal.timeout(20000),
       headers: { &quot;api-key&quot;: env(&quot;ARKESEL_API_KEY&quot;), &quot;Content-Type&quot;: &quot;application/json&quot; },
       body: JSON.stringify({ sender: m.sender_name, message: m.body, recipients: [m.phone],
-        callback_url: `${env(&quot;SUPABASE_URL&quot;)}/functions/v1/sms?token=${env(&quot;CALLBACK_TOKEN&quot;)}`,
+        callback_url: `${env(&quot;SUPABASE_URL&quot;)}/functions/v1/api?token=${env(&quot;CALLBACK_TOKEN&quot;)}`,
         ...(Deno.env.get(&quot;SMS_SANDBOX&quot;) === &quot;true&quot; ? { sandbox: true } : {}) }),
     });
     if (r.status === 429) return { outcome: &quot;retry&quot; };
@@ -184,7 +199,7 @@ async function work() {
   return done;
 }
 
-Deno.serve(async (req) =&gt; {
+return async (req: Request) =&gt; {
   const url = new URL(req.url);
   if (req.headers.get(&quot;x-cron-secret&quot;) === env(&quot;CRON_SECRET&quot;)) return Response.json({ processed: await work() });
   if (url.searchParams.get(&quot;token&quot;) === env(&quot;CALLBACK_TOKEN&quot;)) { // delivery report
@@ -196,22 +211,28 @@ Deno.serve(async (req) =&gt; {
     return new Response(&quot;ok&quot;);
   }
   return new Response(&quot;forbidden&quot;, { status: 403 });
-});
-</textarea><button onclick="navigator.clipboard.writeText(document.getElementById('csms').value);this.textContent='Copied'">Copy code</button><h3>Function name: join</h3><textarea rows="8" readonly id="cjoin">import { createClient } from &quot;npm:@supabase/supabase-js@2.45.4&quot;;
-const env = (k: string) =&gt; Deno.env.get(k)!;
-const db = createClient(env(&quot;SUPABASE_URL&quot;), env(&quot;SUPABASE_SERVICE_ROLE_KEY&quot;));
-const cors = { &quot;Access-Control-Allow-Origin&quot;: env(&quot;SITE_URL&quot;), &quot;Access-Control-Allow-Headers&quot;: &quot;authorization, apikey, content-type, x-client-info&quot; };
-Deno.serve(async (req) =&gt; {
+};
+})();
+const joinHandler = (() =&gt; {
+return async (req: Request) =&gt; {
   if (req.method === &quot;OPTIONS&quot;) return new Response(&quot;ok&quot;, { headers: cors });
   const b = await req.json().catch(() =&gt; ({}));
-  const check = await fetch(&quot;https://challenges.cloudflare.com/turnstile/v0/siteverify&quot;, { method: &quot;POST&quot;,
+  const check = !Deno.env.get(&quot;TURNSTILE_SECRET&quot;) ? { success: true } : await fetch(&quot;https://challenges.cloudflare.com/turnstile/v0/siteverify&quot;, { method: &quot;POST&quot;,
     body: new URLSearchParams({ secret: env(&quot;TURNSTILE_SECRET&quot;), response: String(b.token ?? &quot;&quot;) }) }).then((r) =&gt; r.json());
   if (!check.success) return Response.json({ error: &quot;Verification failed&quot; }, { status: 400, headers: cors });
   const { error } = await db.rpc(&quot;join_submit&quot;, { p_code: b.code, p_name: b.name, p_phone: b.phone, p_consent: b.consent });
   return Response.json(error ? { error: &quot;Could not add you&quot; } : { ok: true }, { status: error ? 400 : 200, headers: cors });
+};
+})();
+Deno.serve(async (req) =&gt; {
+  if (req.method === &quot;OPTIONS&quot;) return new Response(&quot;ok&quot;, { headers: cors });
+  if (req.headers.has(&quot;x-paystack-signature&quot;) || req.headers.has(&quot;paystack-signature&quot;)) return paystackHandler(req);
+  if (req.headers.has(&quot;x-cron-secret&quot;) || new URL(req.url).searchParams.has(&quot;token&quot;)) return smsHandler(req);
+  const body = await req.clone().json().catch(() =&gt; ({}));
+  return body.code !== undefined ? joinHandler(req) : paystackHandler(req);
 });
-</textarea><button onclick="navigator.clipboard.writeText(document.getElementById('cjoin').value);this.textContent='Copied'">Copy code</button></div>
-<h2>5. Connect and publish</h2><div class="card"><ol><li>Paystack, Settings, API Keys and Webhooks, Test Webhook URL: your Project URL followed by /functions/v1/paystack</li><li>Database, Extensions: enable pg_cron and pg_net. Run the three scheduled jobs at the bottom of supawillow.sql.</li><li>Upload to GitHub and import into Vercel. Root Directory stays as it is.</li><li>Supabase, Authentication, URL Configuration: set Site URL, and add your address followed by /login.html to Redirect URLs.</li></ol></div>
+</textarea><button onclick="navigator.clipboard.writeText(document.getElementById('capi').value);this.textContent='Copied'">Copy code</button></div>
+<h2>5. Connect and publish</h2><div class="card"><ol><li>Paystack, Settings, API Keys and Webhooks, Test Webhook URL: your Project URL followed by /functions/v1/api</li><li>Database, Extensions: enable pg_cron and pg_net. Run the three scheduled jobs at the bottom of supawillow.sql.</li><li>Upload to GitHub and import into Vercel. Root Directory stays as it is.</li><li>Supabase, Authentication, URL Configuration: set Site URL, and add your address followed by /login.html to Redirect URLs.</li></ol></div>
 <h2>6. Make yourself admin</h2><div class="card"><ol><li>Authentication, Users, Add user.</li><li>SQL Editor: <code>insert into admins select id from auth.users where email=&#39;YOU@EXAMPLE.COM&#39;;</code></li><li>Sign in on login.html, then open admin.html.</li></ol></div>
 <h2>7. Test before selling</h2><div class="card"><ol><li>Register a test customer and approve them.</li><li>Approve a Sender ID, pay for it in test mode, top up and send to your own number.</li><li>Remove SMS_SANDBOX and send one real message.</li></ol></div></main><script>document.getElementById('go').onclick=async()=>{const v=i=>document.getElementById(i).value.trim().replace(/\/+$/,''),out=t=>document.getElementById('r').textContent=t;
 const key=v('k');let role='';try{role=JSON.parse(atob(key.split('.')[1])).role}catch{}

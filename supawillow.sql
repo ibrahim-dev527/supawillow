@@ -515,7 +515,7 @@ grant execute on function admin_resolve_unknown(uuid,boolean,text) to authentica
 
 -- ===== SCHEDULED JOBS: run separately, after deploying the functions =====
 -- Enable pg_cron and pg_net, replace the CAPITAL values, remove the leading -- and run.
--- select cron.schedule('sw-send','* * * * *', $$select net.http_post(url:='https://YOUR-PROJECT.supabase.co/functions/v1/sms',
+-- select cron.schedule('sw-send','* * * * *', $$select net.http_post(url:='https://aibrkgmkybbirbkpgrgk.supabase.co/functions/v1/api',
 --   headers:='{"x-cron-secret":"YOUR-CRON-SECRET"}'::jsonb, timeout_milliseconds:=60000)$$);
 -- select cron.schedule('sw-suspend','5 0 * * *','select public.suspend_overdue()');
 -- select cron.schedule('sw-remind','0 8 * * *','select public.remind_renewals()');

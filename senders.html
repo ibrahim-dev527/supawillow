@@ -67,7 +67,7 @@ main>*,.grid>*{animation:rise .6s both}.grid>*:nth-child(2){animation-delay:.1s}
 <form id="f"><label>Sender ID you want<input name="name" required pattern="[A-Za-z0-9 ]{3,11}" maxlength="11"></label><button>Request Sender ID</button></form>
 <label>Supporting document (PDF or image, under 5 MB)<input id="doc" type="file" accept=".pdf,.png,.jpg,.jpeg"></label><div id="docs"></div><div class="scroll"><table><thead><tr><th>Sender ID<th>Status<th>Paid until<th></thead><tbody id="list"></tbody></table></div><p id="msg" role="status"></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
 // Paste these from Supabase > Project Settings > API. Both are safe to be public.
-window.SW = { url: 'https://YOUR-PROJECT.supabase.co', key: 'YOUR-ANON-KEY' };
+window.SW = { url: 'https://aibrkgmkybbirbkpgrgk.supabase.co', key: 'sb_publishable_74uSF2bWdcZVR7X0Lo5KVg_BWt_zNex' };
 </script><script>
 const $ = s => document.querySelector(s);
 const db = supabase.createClient(SW.url, SW.key);
@@ -108,7 +108,7 @@ const el=(tag,text,click)=>{const e=document.createElement(tag);e.textContent=te
 const row=(body,cells)=>{const tr=body.insertRow();for(const c of cells)tr.insertCell().append(...[c].flat())};
 const fail=e=>{if(e)say(e.message,true);return e};
 
-async function pay(kind,id){const{data,error}=await db.functions.invoke('paystack',{body:{kind,sender_id:id}});
+async function pay(kind,id){const{data,error}=await db.functions.invoke('api',{body:{kind,sender_id:id}});
 if(error){let m='Could not start the payment.';try{m=(await error.context.json()).error||m}catch{}return say(m,true)}location.href=data.url}
 async function list(){const{data,error}=await db.from('sender_ids').select('*').eq('org_id',org).order('name');if(fail(error))return;$('#list').replaceChildren();
 for(const s of data){const b=s.status==='awaiting_payment'?el('button','Pay GH₵50',()=>pay('sender_registration',s.id)):s.paid_until&&s.status!=='rejected'?el('button','Renew GH₵40',()=>pay('sender_renewal',s.id)):'';

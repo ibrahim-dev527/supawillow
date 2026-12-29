@@ -72,7 +72,7 @@ main>*,.grid>*{animation:rise .6s both}.grid>*:nth-child(2){animation-delay:.1s}
 <div id="docs"></div><label>Attach a file (PDF or image)<input id="doc" type="file" accept=".pdf,.png,.jpg,.jpeg"></label><form id="r"><label>Reply<textarea name="body" rows="3" required maxlength="4000"></textarea></label><label id="int" hidden><input type="checkbox" name="internal" style="width:auto"> Private note (customer cannot see it)</label><button>Send reply</button></form>
 <label id="as" hidden>Assigned to<select id="who"></select></label><label id="st" hidden>Change status<select id="status"><option value="open">Open</option><option value="in_progress">In progress</option><option value="awaiting_customer">Awaiting customer</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select></label></section><p id="msg" role="status"></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
 // Paste these from Supabase > Project Settings > API. Both are safe to be public.
-window.SW = { url: 'https://YOUR-PROJECT.supabase.co', key: 'YOUR-ANON-KEY' };
+window.SW = { url: 'https://aibrkgmkybbirbkpgrgk.supabase.co', key: 'sb_publishable_74uSF2bWdcZVR7X0Lo5KVg_BWt_zNex' };
 </script><script>
 const $ = s => document.querySelector(s);
 const db = supabase.createClient(SW.url, SW.key);
