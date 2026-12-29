@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Send SMS | Supawillow</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet"><link rel="manifest" href="/manifest.webmanifest"><style>
+:root{--ink:#0b1f4d;--mute:#546285;--line:#dde6f7;--blue:#1b56d8;--deep:#0c2a6e;--soft:#f2f6ff;--bad:#b3261e;--shadow:0 1px 2px #0b1f4d0d,0 8px 24px #1b56d814;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif}
+h1{font-size:1.7rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:0 0 1rem}h2{font-size:1.15rem;margin:2rem 0 .75rem;letter-spacing:-.01em}h3{margin:.25rem 0;font-size:1rem}
+a{color:var(--blue)}.mute{color:var(--mute)}[hidden]{display:none!important}
+.brand{display:flex;align-items:center;gap:.5rem}.brand img:first-child{height:34px}.brand img+img{height:22px}
+label{display:block;margin:.8rem 0;font-weight:600;font-size:.92rem}
+input,select,textarea{display:block;width:100%;margin-top:.35rem;padding:.75rem .9rem;border:1px solid #c9d6ef;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1b56d826;outline:0}
+button,.btn{display:inline-block;padding:.7rem 1.2rem;border:1px solid var(--blue);border-radius:10px;background:var(--blue);color:#fff;font:600 .95rem 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+button:hover,.btn:hover{background:#1446b8}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #7ea3f5;outline-offset:2px}
+.btn.ghost{background:#fff;color:var(--blue);border-color:var(--line)}.btn.ghost:hover{background:var(--soft)}
+button.plain{padding:.3rem .7rem;margin:.15rem;background:var(--soft);color:var(--blue);border-color:var(--line);font-size:.85rem}button.plain:hover{background:#e3ecff}
+main form,.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.25rem;box-shadow:var(--shadow);margin-bottom:1rem}
+.note{border:1px solid #c5d6fb;background:var(--soft);border-radius:10px;padding:.75rem 1rem}.error{color:var(--bad)}#msg:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left;padding:.75rem 1rem;border-bottom:1px solid var(--line);white-space:nowrap}th{background:var(--soft);color:var(--mute);font-size:.8rem}
+.stats,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:1rem 0}.stats>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;color:var(--mute);box-shadow:var(--shadow)}.stats b{display:block;font-size:1.6rem;color:var(--ink)}
+.balance{background:linear-gradient(120deg,var(--deep),var(--blue));color:#fff;border-radius:18px;padding:1.5rem;margin-bottom:1rem}.balance strong{display:block;font-size:2.6rem;line-height:1.2}.balance .mute{color:#d7e3ff}.bars{display:none}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.presets button{background:#fff;color:var(--ink);border-color:var(--line)}.presets [aria-pressed=true]{background:var(--soft);border:2px solid var(--blue)}
+/* app shell */
+.app aside{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:.7rem 1rem}
+.app aside .top{display:flex;justify-content:space-between;align-items:center}.app nav{display:none;padding-top:.75rem}.app aside.open nav{display:grid;gap:2px;max-height:75vh;overflow:auto}
+.app nav a,.app nav button{display:block;text-align:left;padding:.6rem .8rem;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;background:none;border:0}
+.app nav a:hover{background:var(--soft);color:var(--blue)}.app nav a[aria-current]{background:var(--blue);color:#fff}
+.app{background:#f8faff}.app main{max-width:60rem;margin:auto;padding:1.25rem}.app .scroll{background:#fff}
+@media(min-width:900px){.app aside{position:fixed;inset:0 auto 0 0;width:250px;border:0;border-right:1px solid var(--line);overflow:auto;padding:1.25rem 1rem}.app nav,.app aside.open nav{display:grid;gap:2px;max-height:none}.app aside .menu{display:none}.app main{margin-left:250px;max-width:66rem;padding:2rem 2.5rem}}
+/* sign in */
+.auth{background:linear-gradient(160deg,#fff 30%,#e4edff);min-height:100vh}.auth main{max-width:27rem;margin:auto;padding:2rem 1rem}.auth .brand{justify-content:center;margin-bottom:1.5rem}.auth form button{width:100%}
+/* public site */
+.wrap{max-width:68rem;margin:auto;padding:0 1.25rem}.site>header{position:sticky;top:0;z-index:5;background:#fffffff2;border-bottom:1px solid var(--line)}
+.site>header .wrap{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;padding-block:.75rem}.site>header .brand{margin-right:auto}.site>header nav{display:flex;gap:1.25rem}.site nav a{color:var(--ink);text-decoration:none;font-weight:600}
+@media(max-width:760px){.site>header nav{order:3;width:100%;justify-content:space-between;font-size:.9rem}.site>header .ghost{display:none}}
+.hero{background:radial-gradient(90% 120% at 85% 0,#dbe7ff,transparent 60%),linear-gradient(#f5f8ff,#fff);padding:3.5rem 0}
+.hero h1{font-size:clamp(2rem,5.5vw,3.3rem);max-width:18ch}.hero p{font-size:1.1rem;color:var(--mute);max-width:38rem}.split{display:grid;gap:2rem;align-items:center}@media(min-width:860px){.split{grid-template-columns:1.3fr .7fr}}
+.phone{background:var(--deep);border-radius:28px;padding:1rem;box-shadow:0 30px 60px #0c2a6e40}.phone div{background:#fff;border-radius:16px 16px 16px 4px;padding:.9rem 1rem;margin:.6rem 0;font-size:.92rem}.phone b{color:var(--blue);display:block}
+.content{padding-block:2rem 3rem;max-width:48rem}.site section{padding-block:2rem}.price strong{display:block;font-size:2.2rem;color:var(--blue)}
+.band{background:var(--deep);color:#fff;text-align:center;padding:3rem 1.25rem}.band .btn{background:#fff;color:var(--deep);border-color:#fff}
+.site footer{background:var(--soft);padding:2rem 0;font-size:.92rem}.site footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}.site footer a{color:var(--mute);text-decoration:none}
+</style><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;1,800&family=Rethink+Sans:wght@600;700;800&display=swap" rel="stylesheet"><style>
+:root{--ink:#10380b;--mute:#3d5c38;--line:#10380b;--blue:#10380b;--deep:#10380b;--soft:#dbe8ac;--shadow:8px 8px 0 #10380b}
+body,.app,.auth{background:#f2ee98;font-family:'Rethink Sans',system-ui,sans-serif;font-weight:600}
+h1,h2,.price strong,.stats b,.balance strong{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1}h1{font-size:2.6rem}h2{font-size:2rem}.hero h1{font-style:italic;text-transform:uppercase;font-size:clamp(3.2rem,9vw,6.5rem);line-height:.88;max-width:12ch}
+.card,main form,.stats>div,.scroll{background:#fefde6!important;border:1.5px solid #10380b;border-radius:28px;box-shadow:8px 8px 0 #10380b}.scroll{box-shadow:none}
+input,select,textarea{border:1.5px solid #10380b;border-radius:18px}input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #30be60}
+button,.btn{border-radius:999px;background:#10380b;color:#f2ee98;border-color:#10380b;transition:transform .2s}button:hover,.btn:hover{background:#1d5215;transform:translateY(-2px)}button:active,.btn:active{transform:scale(.96)}
+.btn.ghost,button.plain,.presets button{background:transparent!important;color:#10380b}.btn.gold{background:#fce519;color:#10380b;border-color:#fce519}
+.presets [aria-pressed=true]{background:#fce519!important}.note{background:#dbe8ac;border-color:#10380b}th{background:#dbe8ac}td,th{border-color:#10380b33}
+.balance,.band{background:#10380b;color:#f2ee98}.band .btn{background:#fce519;color:#10380b;border-color:#fce519}.content a{color:#10380b}
+.site>header{background:#f2ee98ee;border:0}.hero{background:none;position:relative;overflow:hidden}.phone{background:#fefde6;border:1.5px solid #10380b;box-shadow:8px 8px 0 #10380b;border-radius:40px}.phone div{animation:pop .6s both}.phone div:nth-child(2){animation-delay:.5s;background:#10380b;color:#f2ee98}.phone div:nth-child(2) b{color:#fce519}.phone div:nth-child(3){animation-delay:1s}.phone b{color:#10380b}
+.brand{background:#fff;border-radius:999px;padding:.3rem .9rem;border:1.5px solid #10380b}
+.app aside{background:#f2ee98}.app nav a,.app nav button{color:#10380b}.app nav a:hover{background:#dbe8ac}.app nav a[aria-current]{background:#10380b;color:#f2ee98}
+.agree{background:#fce519;border:1.5px solid #10380b;border-radius:20px;padding:.25rem 1rem;box-shadow:4px 4px 0 #10380b}.agree input{display:inline;width:auto;margin-right:.5rem;accent-color:#10380b}
+.art{position:absolute;bottom:0;width:130px;pointer-events:none;opacity:.8;animation:sway 5s ease-in-out infinite;transform-origin:bottom}.art.l{left:-25px}.art.r{right:-15px;animation-delay:-2s}@media(max-width:760px){.art{width:70px;opacity:.35}}
+.site footer{background:#10380b;color:#f2ee98;padding:3.5rem 0 1.5rem}.site footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2rem}.site footer a{display:block;color:#f2ee98;padding:.2rem 0;width:fit-content}.site footer a:hover{color:#fce519}.site footer h3{color:#fce519}.site footer .brand{display:inline-flex}.site footer .base{grid-column:1/-1;border-top:1px solid #f2ee9855;padding-top:1.25rem}.site footer .base a{display:inline;color:#fce519}
+.burger{display:none}
+@media(max-width:760px){.burger{display:block;order:2}.site>header{background:#f2ee98}.site>header nav{position:fixed;top:0;left:0;height:100dvh;width:min(80vw,300px);flex-direction:column;justify-content:flex-start;background:#fefde6;border-right:2px solid #10380b;padding:5rem 1.5rem;font-size:1.25rem;transform:translateX(-105%);visibility:hidden;transition:.35s}.nav-open .site-nav{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #10380b99}.site>header .btn:not(.burger){display:none}}
+@media(max-width:899px){.app aside nav,.app aside.open nav{display:grid;align-content:start;position:fixed;top:0;left:0;height:100dvh;max-height:none;width:min(80vw,300px);overflow:auto;background:#fefde6;border-right:2px solid #10380b;padding:1.5rem 1rem;transform:translateX(-105%);visibility:hidden;transition:.35s;z-index:9}.app.nav-open aside nav{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #10380b99}}
+main>*,.grid>*{animation:rise .6s both}.grid>*:nth-child(2){animation-delay:.1s}.grid>*:nth-child(3){animation-delay:.2s}.grid>*:nth-child(4){animation-delay:.3s}
+.seen{animation:rise .7s both}.wait{opacity:0}
+@keyframes rise{from{opacity:0;translate:0 24px}}@keyframes pop{from{opacity:0;scale:.6}}@keyframes sway{50%{rotate:3deg}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.wait{opacity:1}}
+@media(min-width:761px){.site-nav a[href^="login"]{display:none}}
+.hero{padding-bottom:9rem}.hero h1{font-size:clamp(2.8rem,6vw,4.8rem);max-width:16ch}.art{width:90px;bottom:-10px}.art.l{left:0}.art.r{right:0}.hero .wrap{position:relative;z-index:1}@media(max-width:1250px){.art{opacity:.35}}
+</style></head><body class="app"><aside><div class="top"><a class="brand" href="index.html"><img src="images/mark.png" alt=""><img src="images/wordmark.png" alt="Supawillow"></a><button class="plain menu" aria-label="Open menu">☰ Menu</button></div><nav><a href="dashboard.html">Dashboard</a><a href="send.html" aria-current="page">Send SMS</a><a href="contacts.html">Contacts</a><a href="links.html">Sign-up links</a><a href="senders.html">Sender IDs</a><a href="wallet.html">Wallet</a><a href="reports.html">Reports</a><a href="support.html">Support</a><a href="updates.html">Notifications</a><a href="account.html">Account</a><a id="adm" href="admin.html" hidden>Admin</a><button id="out">Sign out</button></nav></aside><main><h1>Send SMS</h1>
+<form id="f"><label>Sender ID<select id="sender" required></select></label><label>Send to group<select id="group" required></select></label>
+<label>Template<select id="tpl"></select></label><button type="button" class="plain" id="save">Save message as template</button><button type="button" class="plain" id="deltpl">Delete selected template</button><label>Message ({name} adds the contact's name)<textarea id="body" rows="5" maxlength="1000" required></textarea></label>
+<p id="calc" class="note"></p><p id="warn" class="error"></p><label>Send later (leave empty to send now)<input id="when" type="datetime-local"></label><button id="go">Review and send</button></form>
+<h2>Campaigns</h2><div class="scroll"><table><thead><tr><th>Date<th>Message<th>Status<th></thead><tbody id="list"></tbody></table></div><p id="msg" role="status"></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+// Paste these from Supabase > Project Settings > API. Both are safe to be public.
+window.SW = { url: 'https://YOUR-PROJECT.supabase.co', key: 'YOUR-ANON-KEY' };
+</script><script>
+const $ = s => document.querySelector(s);
+const db = supabase.createClient(SW.url, SW.key);
+const cedis = p => 'GH₵' + (p / 100).toFixed(2);
+const say = (text, bad) => { const m = $('#msg'); m.textContent = text; m.className = bad ? 'error' : 'note'; };
+const theme = t => document.documentElement.dataset.theme = t;
+let saved; try { saved = localStorage.swTheme; } catch {}
+theme('light');
+document.addEventListener('click', e => {
+  if (e.target.id === 'mode') { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; theme(t); try { localStorage.swTheme = t; } catch {} }
+  if (e.target.id === 'out') db.auth.signOut().then(() => location.href = 'login.html');
+});
+db.rpc('is_admin').then(r=>{const a=$('#adm');if(a&&r.data===true)a.hidden=false});
+async function me() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) { location.href = 'login.html'; return new Promise(() => {}); }
+  const { data: p, error } = await db.from('profiles').select('org_id,full_name').eq('id', session.user.id).single();
+  if (error) { say('Could not load your account. Refresh to try again.', true); throw error; }
+  const [o, w] = await Promise.all([
+    db.from('organisations').select('name,status').eq('id', p.org_id).single(),
+    db.from('wallets').select('balance,reserved').eq('org_id', p.org_id).single()]);
+  if (o.error || w.error) { say('Could not load your account. Refresh to try again.', true); throw o.error || w.error; }
+  $('#balance').textContent = cedis(w.data.balance);
+  $('#segments').textContent = `Enough for ${Math.floor(w.data.balance / 4).toLocaleString()} SMS segments`;
+  return { ...p, org: o.data, wallet: w.data };
+}
+async function showHistory(org) {
+  const { data, error } = await db.from('wallet_ledger').select('created_at,kind,amount,balance_after').eq('org_id', org).order('id', { ascending: false }).limit(20);
+  if (error) return say('Could not load transactions.', true);
+  for (const r of data) { const tr = $('#rows').insertRow(); [new Date(r.created_at).toLocaleString(), r.kind, cedis(r.amount), cedis(r.balance_after)].forEach(v => tr.insertCell().textContent = v); }
+  $('#empty').hidden = data.length > 0;
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+</script><script type="module">// Live preview for the composer. The database recounts before charging (same rules).
+const GSM = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+const EXT = "^{}\\[~]|€\f";
+function countSms(text) {
+  const chars = [...text];
+  const unicode = chars.some(c => !GSM.includes(c) && !EXT.includes(c));
+  const multi = unicode ? 67 : 153;
+  let units = 0, parts = 1, cur = 0;
+  for (const c of chars) {
+    const w = unicode ? c.length : EXT.includes(c) ? 2 : 1;
+    units += w;
+    if (cur + w > multi) { parts++; cur = 0; }
+    cur += w;
+  }
+  return { encoding: unicode ? 'Unicode' : 'GSM-7', characters: chars.length, segments: units <= (unicode ? 70 : 160) ? 1 : parts };
+}
+
+const{data:{session}}=await db.auth.getSession();if(!session){location.href='login.html';await new Promise(()=>{})}
+const{data:prof}=await db.from('profiles').select('org_id').eq('id',session.user.id).single();const org=prof.org_id;
+const el=(tag,text,click)=>{const e=document.createElement(tag);e.textContent=text;if(click){e.onclick=click;e.className='plain';e.type='button'}return e};
+const row=(body,cells)=>{const tr=body.insertRow();for(const c of cells)tr.insertCell().append(...[c].flat())};
+const fail=e=>{if(e)say(e.message,true);return e};
+
+let people=[],total=0,loading=0;
+const[s,g]=await Promise.all([db.from('sender_ids').select('id,name').eq('org_id',org).eq('status','active').eq('admin_disabled',false),db.from('contact_groups').select('id,name').eq('org_id',org).order('name')]);
+$('#sender').replaceChildren(...(s.data||[]).map(x=>new Option(x.name,x.id)));$('#group').replaceChildren(new Option('Choose a group',''),...(g.data||[]).map(x=>new Option(x.name,x.id)));
+if(!s.data?.length)say('You need an active Sender ID before you can send.',true);
+function calc(){const t=$('#body').value;let uni=false;total=0;
+for(const p of people){const c=countSms(Object.entries(p.custom||{}).reduce((x,[k,v])=>x.replaceAll('{'+k+'}',v),t.replaceAll('{name}',p.name||'')));total+=c.segments;uni||=c.encoding==='Unicode'}
+const one=countSms(t);uni||=one.encoding==='Unicode';
+$('#calc').textContent=`${one.characters} characters, ${uni?'Unicode':'GSM-7'}, ${one.segments} segment(s) before names. ${people.length} recipients, ${total} segments x GH₵0.04 = ${cedis(total*4)}`;
+const d=$('#when').value?new Date($('#when').value):new Date(),w=[];
+if(uni)w.push('Characters like ₵, ɛ, ɔ or emojis cut each segment to 70 characters or fewer.');else if(one.segments>1)w.push('This message is longer than one segment.');
+if(d.getUTCDay()===0||d.getUTCHours()<8||d.getUTCHours()>=19)w.push('Promotional texts are restricted on Sundays and outside 8am to 7pm. You are responsible for what you send.');
+$('#warn').textContent=w.join(' ')}
+$('#group').onchange=async()=>{const run=++loading,id=$('#group').value;people=[];$('#go').disabled=true;const found=[];
+for(let i=0;id;i+=1000){const{data,error}=await db.from('group_members').select('contacts(name,opted_out,custom)').eq('group_id',id).order('contact_id').range(i,i+999);
+if(run!==loading)return;if(fail(error))return;found.push(...data.map(m=>m.contacts).filter(c=>!c.opted_out));if(data.length<1000)break}
+people=found;$('#go').disabled=false;calc()};
+async function tpls(){const{data}=await db.from('templates').select('name,body').eq('org_id',org);$('#tpl').replaceChildren(new Option('None',''),...(data||[]).map(x=>new Option(x.name,x.body)))}
+$('#tpl').onchange=()=>{if($('#tpl').value){$('#body').value=$('#tpl').value;calc()}};
+$('#save').onclick=async()=>{const name=prompt('Template name');if(name&&$('#body').value&&!fail((await db.from('templates').insert({name,body:$('#body').value})).error))tpls()};tpls();
+$('#deltpl').onclick=async()=>{const n=$('#tpl').selectedOptions[0]?.text;if($('#tpl').value&&confirm('Delete template '+n+'?')&&!fail((await db.from('templates').delete().eq('org_id',org).eq('name',n)).error))tpls()};
+$('#body').oninput=$('#when').oninput=calc;calc();
+async function list(){const{data,error}=await db.from('campaigns').select('id,body,status,pause_reason,created_at').eq('org_id',org).order('created_at',{ascending:false}).limit(20);if(fail(error))return;$('#list').replaceChildren();
+for(const c of data){const act=(label,a)=>el('button',label,async()=>{if(a==='cancel'&&!confirm('Cancel this campaign? Unsent messages are refunded.'))return;fail((await db.rpc('set_campaign',{p_id:c.id,p_action:a})).error);list()});
+const open=!['done','cancelled'].includes(c.status);
+row($('#list'),[new Date(c.created_at).toLocaleString(),c.body.slice(0,30),c.status+(c.pause_reason?': '+c.pause_reason:''),open?[c.status==='paused'?act('Resume','resume'):act('Pause','pause'),act('Cancel','cancel')]:''])}}
+$('#f').onsubmit=async e=>{e.preventDefault();if(!people.length)return say('That group has no one to send to.',true);
+if(!confirm(`Send to ${people.length} people for ${cedis(total*4)}?`))return;$('#go').disabled=true;
+const w=$('#when').value;const{error}=await db.rpc('create_campaign',{p_sender:$('#sender').value,p_body:$('#body').value,p_group:$('#group').value,p_when:w?new Date(w).toISOString():new Date().toISOString()});
+$('#go').disabled=false;if(!fail(error)){say('Campaign queued.');$('#body').value='';calc();list()}};list();</script><script>(()=>{const b=document.body;document.addEventListener('click',e=>{if(e.target.closest('.burger,.menu'))b.classList.toggle('nav-open');else if(!e.target.closest('nav')||e.target.closest('a'))b.classList.remove('nav-open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')b.classList.remove('nav-open')});
+if('IntersectionObserver'in window){const o=new IntersectionObserver(x=>x.forEach(i=>{if(i.isIntersecting){i.target.classList.replace('wait','seen');o.unobserve(i.target)}}));document.querySelectorAll('.site section,.band').forEach(s=>{s.classList.add('wait');o.observe(s)})}})()</script></body></html>
